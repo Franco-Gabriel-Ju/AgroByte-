@@ -86,34 +86,22 @@ def _formatear_fecha_es(dt: datetime) -> str:
 
 
 def login_view(request):
-    """Pantalla de ingreso y registro de operadores."""
+    """Pantalla de ingreso de operadores (solo autenticación, sin registro)."""
     if request.session.get('usuario_id') and Usuario.objects.filter(id=request.session['usuario_id']).exists():
         return redirect('monitor')
 
     asegurar_datos_iniciales()
     error = None
-    mensaje = None
     next_url = request.GET.get('next') or request.POST.get('next') or reverse('monitor')
     if not str(next_url).startswith('/') or str(next_url).startswith('//'):
         next_url = reverse('monitor')
 
     if request.method == 'POST':
-        accion = request.POST.get('accion', 'login')
         username = (request.POST.get('username') or '').strip()
         contrasena = request.POST.get('contrasena') or ''
 
         if not username or not contrasena:
             error = 'Ingresá usuario y contraseña.'
-        elif accion == 'registro':
-            if Usuario.objects.filter(username=username).exists():
-                error = 'El nombre de usuario ya está registrado.'
-            elif len(contrasena) < 4:
-                error = 'La contraseña debe tener al menos 4 caracteres.'
-            else:
-                usuario = registrar_usuario(username, contrasena)
-                request.session['usuario_id'] = usuario.id
-                request.session['usuario_nombre'] = usuario.username
-                return redirect(next_url)
         else:
             usuario = validar_usuario(username, contrasena)
             if usuario is None:
@@ -125,7 +113,6 @@ def login_view(request):
 
     return render(request, 'pages/login.html', {
         'error': error,
-        'mensaje': mensaje,
         'next': next_url,
     })
 

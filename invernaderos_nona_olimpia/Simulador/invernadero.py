@@ -837,14 +837,21 @@ class Simulador:
 
     # -- internos ---------------------------------------------------------- #
     def _integrar(self, seg: float) -> None:
-        """Avanza el modelo `seg` segundos simulados en pasos de a lo sumo max_paso_s."""
-        nuevas_mediciones: list[Medicion] = []
-        callbacks: list[Callable[[Medicion], None]] = []
-        with self._lock:
-            climaticos, interiores = self.agenda.snapshot()
-            restante = seg
-            while restante > 1e-9:
-                dt = min(restante, self.cfg.max_paso_s)
+        """
+        Avanza el modelo `seg` segundos simulados en lazo cerrado con los callbacks
+        (persistencia y Evaluador), liberando `self._lock` en cada registro para que
+        las acciones automáticas impacten inmediatamente los pasos siguientes.
+        """
+        restante = seg
+        while restante > 1e-9:
+            med_registrada: Medicion | None = None
+            callbacks: list[Callable[[Medicion], None]] = []
+            with self._lock:
+                climaticos, interiores = self.agenda.snapshot()
+                paso_max = min(self.cfg.max_paso_s, max(self._intervalo_registro_s, 1.0))
+                falta_reg = max(1e-6, self._intervalo_registro_s - self._seg_desde_registro)
+                dt = min(restante, paso_max, falta_reg)
+
                 self._seg_modelo += dt
                 t = self.inicio + timedelta(seconds=self._seg_modelo)
 
@@ -852,18 +859,17 @@ class Simulador:
                 self.invernadero.paso(dt, t, self._ext, interiores)                       # 2) interior
 
                 self._seg_desde_registro += dt
-                if self._seg_desde_registro >= self._intervalo_registro_s:
+                if self._seg_desde_registro >= self._intervalo_registro_s - 1e-9:
                     self._seg_desde_registro = 0.0
-                    med = self._medir(t)
-                    self.historial.agregar(med)
-                    nuevas_mediciones.append(med)
+                    med_registrada = self._medir(t)
+                    self.historial.agregar(med_registrada)
+                    callbacks = list(self._callbacks)
                 restante -= dt
-            callbacks = list(self._callbacks)
 
-        # Ejecutar callbacks de persistencia y Evaluador FUERA de self._lock para evitar deadlocks.
-        for med in nuevas_mediciones:
-            for cb in callbacks:
-                cb(med)
+            # Ejecutar callbacks de persistencia y Evaluador FUERA de self._lock para evitar deadlocks.
+            if med_registrada is not None:
+                for cb in callbacks:
+                    cb(med_registrada)
 
     def _medir(self, t: datetime) -> Medicion:
         inv = self.invernadero

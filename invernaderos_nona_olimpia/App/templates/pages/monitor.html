@@ -133,9 +133,9 @@
     </div>
   </section>
 
-  <!-- 3. FILA DE TARJETAS KPI (7 INDICADORES) -->
+  <!-- 3. FILA DE TARJETAS KPI (6 INDICADORES) -->
   <section aria-label="Indicadores principales"
-    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5">
+    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
 
     <!-- KPI 1: Radiación actual -->
     <div class="bg-white border border-brand-line rounded-2xl px-4 py-3.5 flex items-center gap-3.5 shadow-xs">
@@ -229,23 +229,7 @@
       </div>
     </div>
 
-    <!-- KPI 6: Modo -->
-    <div class="bg-white border border-brand-line rounded-2xl px-4 py-3.5 flex items-center gap-3.5 shadow-xs">
-      <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-brand-green shrink-0">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3" />
-          <path
-            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-xs text-[#647569] font-medium">Modo</div>
-        <div id="kpi-mode-value" class="text-xl sm:text-[22px] font-bold text-[#19241c] tracking-tight mt-0.5 truncate">--</div>
-      </div>
-    </div>
-
-    <!-- KPI 7: Último evento -->
+    <!-- KPI 6: Último evento -->
     <div class="bg-white border border-brand-line rounded-2xl px-4 py-3.5 flex items-center gap-3.5 shadow-xs">
       <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-brand-green shrink-0">
         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -408,10 +392,6 @@
           </svg>
           <h3 class="text-base sm:text-[17px] font-bold text-brand-forest">Estado de los mecanismos</h3>
         </div>
-        <span id="mech-mode-hint"
-          class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#f4f6f4] text-[#56685b] border border-brand-line">
-          Cargando modo...
-        </span>
       </div>
 
       <!-- 3 Tarjetas de mecanismos -->

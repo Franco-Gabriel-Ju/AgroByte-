@@ -259,3 +259,116 @@ class SimuladorYEvaluadorApiTests(TestCase):
         alerta.refresh_from_db()
         self.assertTrue(alerta.resuelta)
         self.assertTrue(Alerta.objects.filter(id=alerta.id).exists())
+
+    def test_e2e_sol_intenso_activa_sombra_y_ventilacion_y_enfria_invernadero(self):
+        """Escenario real completo: Sol intenso -> persistencia 5 min -> despliega media sombra y enciende ventilación."""
+        sim = reset_simulator()
+        sim.pausar()
+        inv = Invernadero.objects.first()
+
+        r_sol = self.client.post(
+            '/simulador/api/clima/',
+            data=json.dumps({'clima': 'SOL_INTENSO'}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_sol.status_code, 200)
+
+        # Adelantar 25 min simulados para que suba temperatura/radiación y se cumpla la persistencia de 5 min
+        r_adv = self.client.post(
+            '/simulador/api/velocidad/',
+            data=json.dumps({'adelantar_min': 25}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_adv.status_code, 200)
+
+        estado = self.client.get('/simulador/api/estado/').json()
+        self.assertEqual(estado['clima'], 'SOL_INTENSO')
+        self.assertEqual(Mecanismo.objects.get(invernadero=inv, tipo='MEDIA_SOMBRA').estado, 'DESPLEGADA')
+        self.assertTrue(estado['techo_prendido'])
+        # Con media sombra desplegada, la radiación interna debe quedar notablemente por debajo de la externa
+        self.assertLess(estado['rad_interna'], estado['rad_externa'] * 0.6)
+
+    def test_e2e_ventisca_rampa_viento_cierra_cortinas_y_recoge_sombra_emergencia(self):
+        """Escenario real completo: Media sombra desplegada -> Ventisca -> viento > umbral -> cierre cortinas + recogido inmediato -> Normal reabre cortinas."""
+        sim = reset_simulator()
+        sim.pausar()
+        inv = Invernadero.objects.first()
+
+        # Desplegar media sombra y abrir cortinas previamente, manteniendo modo AUTOMATICO
+        cambiar_mecanismo_por_tipo(inv.id, 'MEDIA_SOMBRA', 'DESPLEGADA', 'AUTOMATICO', fecha=sim.instante)
+        cambiar_mecanismo_por_tipo(inv.id, 'CORTINAS_LATERALES', 'ABIERTAS', 'AUTOMATICO', fecha=sim.instante)
+        sim.accion_ahora(AccionInterior.APERTURA_TECHO)
+        sim.accion_ahora(AccionInterior.APERTURA_CORTINAS)
+
+        # Disparar evento VENTISCA y avanzar 10 min simulados (rampa progresiva de 8 min)
+        r_v = self.client.post(
+            '/simulador/api/clima/',
+            data=json.dumps({'clima': 'VENTISCA'}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_v.status_code, 200)
+
+        r_adv = self.client.post(
+            '/simulador/api/velocidad/',
+            data=json.dumps({'adelantar_min': 10}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_adv.status_code, 200)
+
+        est = self.client.get('/simulador/api/estado/').json()
+        self.assertGreater(est['viento_externo'], 40.0)
+        self.assertEqual(Mecanismo.objects.get(invernadero=inv, tipo='CORTINAS_LATERALES').estado, 'CERRADAS')
+        self.assertEqual(Mecanismo.objects.get(invernadero=inv, tipo='MEDIA_SOMBRA').estado, 'RECOGIDA')
+        self.assertFalse(est['cortinas_prendido'])
+        self.assertFalse(est['techo_prendido'])
+        self.assertTrue(Alerta.objects.filter(invernadero=inv, variable='VIENTO', nivel='CRITICO').exists())
+
+        # Volver a NORMAL y avanzar 2 min -> viento baja y cortinas laterales se reabren automáticamente
+        self.client.post('/simulador/api/clima/', data=json.dumps({'clima': 'NORMAL'}), content_type='application/json')
+        self.client.post('/simulador/api/velocidad/', data=json.dumps({'adelantar_min': 2}), content_type='application/json')
+        self.assertEqual(Mecanismo.objects.get(invernadero=inv, tipo='CORTINAS_LATERALES').estado, 'ABIERTAS')
+        self.assertFalse(Alerta.objects.filter(invernadero=inv, variable='VIENTO', resuelta=False).exists())
+
+    def test_e2e_todos_los_eventos_climaticos_y_ciclo_nocturno(self):
+        """Verifica que todos los TipoClima funcionen sin error, registren en BD y el ciclo nocturno sea coherente."""
+        sim = reset_simulator()
+        sim.pausar()
+        inv = Invernadero.objects.first()
+
+        for clima in (
+            'SOL_INTENSO',
+            'NUBLADO',
+            'LLUVIA',
+            'TORMENTA',
+            'TORMENTA_ELECTRICA',
+            'FRIO_INTENSO',
+            'VENTISCA',
+            'GRANIZO',
+            'NORMAL',
+        ):
+            r = self.client.post(
+                '/simulador/api/clima/',
+                data=json.dumps({'clima': clima}),
+                content_type='application/json',
+            )
+            self.assertEqual(r.status_code, 200, f'Falló evento climático {clima}')
+            self.client.post(
+                '/simulador/api/velocidad/',
+                data=json.dumps({'adelantar_min': 5}),
+                content_type='application/json',
+            )
+            self.assertTrue(
+                HistorialClima.objects.filter(invernadero=inv, estado=clima, es_pronostico=False).exists(),
+                f'No se registró HistorialClima para {clima}',
+            )
+
+        # Avanzar hasta horario nocturno (~10 horas desde mediodía -> ~22:45)
+        self.client.post(
+            '/simulador/api/velocidad/',
+            data=json.dumps({'adelantar_min': 600}),
+            content_type='application/json',
+        )
+        est_noche = self.client.get('/simulador/api/estado/').json()
+        self.assertTrue(est_noche['es_noche'])
+        self.assertEqual(est_noche['rad_externa'], 0)
+        self.assertEqual(est_noche['rad_interna'], 0)

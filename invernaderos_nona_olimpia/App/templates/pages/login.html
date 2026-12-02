@@ -13,18 +13,19 @@
 
   <style>
     :root {
-      --forest: #1f492a;
-      --sidebar-bg: #264927;
+      --forest: #1b4328;
+      --forest-deep: #102a19;
+      --sidebar-bg: #224b2a;
       --green: #49982c;
-      --green-dark: #397b21;
-      --bg-main: #f4f6f4;
-      --line: #dce4dd;
-      --text-main: #1c2b21;
-      --text-muted: #5a6d60;
-      --alert-bg: #f9d7d5;
-      --alert-border: #efb7b2;
-      --alert-accent: #e23d28;
-      --alert-text: #6f1811;
+      --green-light: #69b84c;
+      --green-dark: #35731e;
+      --line: #d8e4da;
+      --text-main: #18291e;
+      --text-muted: #566b5d;
+      --alert-bg: #fdf0ef;
+      --alert-border: #f2bbb6;
+      --alert-accent: #d93829;
+      --alert-text: #741c14;
     }
 
     * {
@@ -35,44 +36,128 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-main);
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(73, 152, 44, 0.10), transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(31, 73, 42, 0.10), transparent 45%);
-      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 28px 16px;
+      color: var(--text-main);
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(126, 204, 96, 0.24), transparent 45%),
+        radial-gradient(circle at 84% 82%, rgba(92, 179, 76, 0.22), transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(255, 252, 240, 0.08), transparent 60%),
+        linear-gradient(135deg, #0d2415 0%, #193e24 44%, #255632 78%, #15351f 100%);
     }
 
+    /* Capa botánica de fondo con hojas de planta */
+    .botanical-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .leaf-cluster {
+      position: absolute;
+      opacity: 0.92;
+      filter: drop-shadow(0 16px 28px rgba(5, 20, 10, 0.28));
+    }
+
+    .leaf-top-left {
+      top: -36px;
+      left: -34px;
+      width: min(440px, 62vw);
+      animation: swaySlow 9s ease-in-out infinite;
+      transform-origin: top left;
+    }
+
+    .leaf-bottom-right {
+      bottom: -42px;
+      right: -36px;
+      width: min(470px, 66vw);
+      animation: swayReverse 10.5s ease-in-out infinite;
+      transform-origin: bottom right;
+    }
+
+    .leaf-top-right {
+      top: -18px;
+      right: -24px;
+      width: min(290px, 44vw);
+      opacity: 0.72;
+      animation: swayReverse 12s ease-in-out infinite;
+      transform-origin: top right;
+    }
+
+    .leaf-bottom-left {
+      bottom: -24px;
+      left: -28px;
+      width: min(310px, 46vw);
+      opacity: 0.76;
+      animation: swaySlow 11s ease-in-out infinite;
+      transform-origin: bottom left;
+    }
+
+    @keyframes swaySlow {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      50% { transform: rotate(1.8deg) translate(4px, 5px); }
+    }
+
+    @keyframes swayReverse {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      50% { transform: rotate(-1.8deg) translate(-5px, -4px); }
+    }
+
+    /* Tarjeta principal */
     .login-card {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 440px;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(31, 73, 42, 0.08);
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 22px;
+      box-shadow:
+        0 24px 60px rgba(6, 22, 11, 0.42),
+        0 4px 16px rgba(16, 42, 25, 0.18);
       overflow: hidden;
     }
 
     .login-header {
-      background: var(--sidebar-bg);
+      position: relative;
+      background: linear-gradient(135deg, #163720 0%, #24522d 62%, #2f6936 100%);
       color: #ffffff;
-      padding: 28px 28px 24px;
+      padding: 30px 28px 26px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 15px;
+      overflow: hidden;
+    }
+
+    .login-header::after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: -28px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(140, 214, 108, 0.22) 0%, transparent 70%);
+      pointer-events: none;
     }
 
     .login-logo {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      border: 2.5px solid rgba(210, 240, 198, 0.5);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
       background: var(--forest);
     }
 
@@ -85,7 +170,7 @@
 
     .login-brand-title {
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 700;
       line-height: 1.1;
       letter-spacing: -0.02em;
@@ -93,51 +178,29 @@
 
     .login-brand-subtitle {
       font-size: 13px;
-      color: #d1dfd1;
+      color: #d6e9d5;
       margin-top: 4px;
     }
 
     .login-body {
-      padding: 26px 28px 24px;
+      padding: 28px 28px 26px;
     }
 
-    .tabs-accion {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #f4f6f4;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 4px;
-      margin-bottom: 20px;
+    .login-intro {
+      margin-bottom: 22px;
     }
 
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 7px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--green);
-      color: #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-    }
-
-    .tab-btn:not(.active):hover {
+    .login-intro h2 {
+      font-size: 19px;
+      font-weight: 700;
       color: var(--forest);
-      background: rgba(31, 73, 42, 0.05);
+      margin-bottom: 5px;
+    }
+
+    .login-intro p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
     }
 
     .alerta-error {
@@ -148,7 +211,7 @@
       border: 1px solid var(--alert-border);
       border-left: 4px solid var(--alert-accent);
       color: var(--alert-text);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 11px 13px;
       font-size: 13px;
       font-weight: 500;
@@ -165,7 +228,7 @@
     }
 
     .campo-grupo {
-      margin-bottom: 16px;
+      margin-bottom: 17px;
     }
 
     .campo-label {
@@ -173,7 +236,7 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--forest);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .campo-input-wrap {
@@ -184,30 +247,30 @@
 
     .campo-icono {
       position: absolute;
-      left: 12px;
+      left: 13px;
       width: 17px;
       height: 17px;
-      color: #6c7d71;
+      color: #657c6c;
       pointer-events: none;
     }
 
     .campo-input {
       width: 100%;
-      padding: 10px 38px 10px 38px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
+      padding: 11px 40px 11px 40px;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
       font-family: inherit;
       font-size: 14px;
       color: var(--text-main);
-      background: #fafcfa;
+      background: #f8fbf8;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
     .campo-input:focus {
       border-color: var(--green);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(73, 152, 44, 0.14);
+      box-shadow: 0 0 0 3.5px rgba(73, 152, 44, 0.16);
     }
 
     .toggle-pass-btn {
@@ -215,17 +278,19 @@
       right: 10px;
       background: transparent;
       border: none;
-      color: #6c7d71;
+      color: #657c6c;
       cursor: pointer;
-      padding: 4px;
+      padding: 5px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
+      border-radius: 7px;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     .toggle-pass-btn:hover {
       color: var(--forest);
+      background: rgba(27, 67, 40, 0.06);
     }
 
     .toggle-pass-btn svg {
@@ -235,25 +300,27 @@
 
     .btn-submit {
       width: 100%;
-      margin-top: 6px;
-      padding: 11px 18px;
-      background: var(--sidebar-bg);
+      margin-top: 8px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #25552d 0%, #3d8528 100%);
       color: #ffffff;
       border: none;
-      border-radius: 9px;
+      border-radius: 11px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background-color 0.18s ease, transform 0.1s ease;
+      box-shadow: 0 8px 20px rgba(37, 85, 45, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
 
     .btn-submit:hover {
-      background: var(--green-dark);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 24px rgba(37, 85, 45, 0.36);
     }
 
     .btn-submit:active {
@@ -266,9 +333,9 @@
     }
 
     .login-footer-note {
-      padding: 13px 28px 18px;
-      border-top: 1px solid #eef3ee;
-      background: #fafcfa;
+      padding: 14px 28px 18px;
+      border-top: 1px solid #e7efe8;
+      background: rgba(246, 250, 246, 0.85);
       text-align: center;
       font-size: 12px;
       color: var(--text-muted);
@@ -278,9 +345,77 @@
       color: var(--forest);
       font-weight: 600;
     }
+
+    @media (max-width: 480px) {
+      .login-header {
+        padding: 24px 22px 20px;
+      }
+
+      .login-body {
+        padding: 22px 22px 20px;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- Fondo botánico decorativo con hojas de planta -->
+  <div class="botanical-bg" aria-hidden="true">
+    <!-- Rama con hojas superior izquierda -->
+    <svg class="leaf-cluster leaf-top-left" viewBox="0 0 420 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10 -10 C 75 75, 165 155, 295 275" stroke="#5da844" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+      <!-- Hoja grande 1 -->
+      <path d="M40 38 C 120 12, 205 46, 222 118 C 145 138, 72 104, 40 38 Z" fill="#2f6e37" opacity="0.88"/>
+      <path d="M44 41 C 110 66, 162 88, 214 114" stroke="#78c45c" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      <!-- Hoja grande 2 -->
+      <path d="M88 94 C 42 162, 54 248, 122 276 C 166 210, 152 134, 88 94 Z" fill="#3c823d" opacity="0.84"/>
+      <path d="M90 98 C 102 158, 112 212, 121 268" stroke="#8ad26d" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <!-- Hoja mediana 3 -->
+      <path d="M158 148 C 228 118, 310 144, 326 206 C 258 228, 186 202, 158 148 Z" fill="#4b9a38" opacity="0.78"/>
+      <path d="M162 150 C 218 168, 270 185, 318 202" stroke="#a6e288" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+      <!-- Hoja mediana 4 -->
+      <path d="M196 196 C 154 252, 164 318, 220 340 C 254 286, 246 226, 196 196 Z" fill="#275b2f" opacity="0.82"/>
+      <path d="M198 200 C 206 248, 212 292, 219 332" stroke="#6eb854" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+      <!-- Brote punta -->
+      <path d="M266 248 C 318 232, 372 252, 384 294 C 334 308, 286 288, 266 248 Z" fill="#63b247" opacity="0.72"/>
+    </svg>
+
+    <!-- Hojas superiores derechas -->
+    <svg class="leaf-cluster leaf-top-right" viewBox="0 0 320 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M330 -10 C 265 55, 200 120, 125 215" stroke="#6bb84f" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <path d="M275 45 C 208 24, 140 52, 128 112 C 194 128, 256 100, 275 45 Z" fill="#3a803b" opacity="0.82"/>
+      <path d="M270 48 C 218 70, 174 88, 134 108" stroke="#9be07d" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+      <path d="M235 102 C 268 164, 252 232, 196 254 C 164 196, 180 134, 235 102 Z" fill="#275c30" opacity="0.85"/>
+      <path d="M175 158 C 122 146, 74 168, 66 212 C 118 222, 162 200, 175 158 Z" fill="#57a83f" opacity="0.7"/>
+    </svg>
+
+    <!-- Hojas inferiores izquierdas -->
+    <svg class="leaf-cluster leaf-bottom-left" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10 330 C 62 250, 130 185, 222 108" stroke="#66b54b" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <path d="M46 274 C 14 202, 38 128, 102 110 C 132 178, 110 248, 46 274 Z" fill="#2a6233" opacity="0.86"/>
+      <path d="M49 268 C 66 216, 84 166, 99 118" stroke="#86cf6a" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+      <path d="M108 214 C 174 236, 240 212, 258 156 C 194 138, 128 160, 108 214 Z" fill="#469239" opacity="0.78"/>
+      <path d="M168 152 C 154 96, 178 46, 228 38 C 242 94, 218 142, 168 152 Z" fill="#63b247" opacity="0.68"/>
+    </svg>
+
+    <!-- Follaje principal inferior derecho -->
+    <svg class="leaf-cluster leaf-bottom-right" viewBox="0 0 460 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M470 410 C 375 315, 280 230, 140 112" stroke="#68b74c" stroke-width="4.5" stroke-linecap="round" opacity="0.62"/>
+      <!-- Hoja grande 1 -->
+      <path d="M412 355 C 325 385, 232 350, 212 272 C 296 248, 380 282, 412 355 Z" fill="#25592d" opacity="0.9"/>
+      <path d="M406 352 C 338 324, 276 298, 220 276" stroke="#7ec962" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <!-- Hoja grande 2 -->
+      <path d="M356 294 C 406 218, 392 126, 318 96 C 270 168, 286 250, 356 294 Z" fill="#3a813b" opacity="0.86"/>
+      <path d="M354 288 C 342 222, 330 164, 319 104" stroke="#96dd79" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <!-- Hoja mediana 3 -->
+      <path d="M280 234 C 204 266, 120 238, 102 172 C 176 148, 250 176, 280 234 Z" fill="#4f9f3a" opacity="0.8"/>
+      <path d="M274 232 C 216 212, 162 194, 110 176" stroke="#b0e894" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+      <!-- Hoja mediana 4 -->
+      <path d="M236 184 C 276 122, 266 54, 206 32 C 170 88, 180 152, 236 184 Z" fill="#2c6734" opacity="0.82"/>
+      <!-- Brote punta -->
+      <path d="M162 132 C 110 148, 56 128, 44 84 C 94 70, 144 90, 162 132 Z" fill="#6ab84e" opacity="0.72"/>
+    </svg>
+  </div>
+
   <main class="login-card">
     <header class="login-header">
       <div class="login-logo">
@@ -293,20 +428,9 @@
     </header>
 
     <div class="login-body">
-      <!-- Selector Iniciar Sesión / Registrar Operador -->
-      <div class="tabs-accion" role="tablist" aria-label="Tipo de acceso">
-        <button type="button" id="tab-login"
-          class="tab-btn {% if request.POST.accion != 'registro' %}active{% endif %}"
-          role="tab" aria-selected="{% if request.POST.accion != 'registro' %}true{% else %}false{% endif %}">
-          <i data-lucide="log-in" style="width: 15px; height: 15px;"></i>
-          Iniciar Sesión
-        </button>
-        <button type="button" id="tab-registro"
-          class="tab-btn {% if request.POST.accion == 'registro' %}active{% endif %}"
-          role="tab" aria-selected="{% if request.POST.accion == 'registro' %}true{% else %}false{% endif %}">
-          <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
-          Registrar Operador
-        </button>
+      <div class="login-intro">
+        <h2>Iniciar sesión</h2>
+        <p>Ingresá tus credenciales para acceder al panel del invernadero.</p>
       </div>
 
       {% if error %}
@@ -319,8 +443,6 @@
       <form method="post" action="{% url 'login' %}" novalidate>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
-        <input type="hidden" name="accion" id="accionInput"
-          value="{% if request.POST.accion == 'registro' %}registro{% else %}login{% endif %}">
 
         <div class="campo-grupo">
           <label for="username" class="campo-label">Usuario</label>
@@ -337,9 +459,7 @@
           <div class="campo-input-wrap">
             <i data-lucide="lock" class="campo-icono"></i>
             <input type="password" id="contrasena" name="contrasena" class="campo-input"
-              placeholder="Ingresá tu contraseña"
-              autocomplete="{% if request.POST.accion == 'registro' %}new-password{% else %}current-password{% endif %}"
-              required>
+              placeholder="Ingresá tu contraseña" autocomplete="current-password" required>
             <button type="button" id="togglePassBtn" class="toggle-pass-btn" aria-label="Mostrar u ocultar contraseña">
               <i data-lucide="eye" id="togglePassIcon"></i>
             </button>
@@ -347,10 +467,8 @@
         </div>
 
         <button type="submit" id="submitBtn" class="btn-submit">
-          <i data-lucide="arrow-right"></i>
-          <span id="submitBtnText">
-            {% if request.POST.accion == 'registro' %}Registrar operador e ingresar{% else %}Ingresar al sistema{% endif %}
-          </span>
+          <i data-lucide="log-in"></i>
+          <span>Ingresar al sistema</span>
         </button>
       </form>
     </div>
@@ -367,27 +485,8 @@
     }
 
     (function () {
-      const tabLogin = document.getElementById('tab-login');
-      const tabRegistro = document.getElementById('tab-registro');
-      const accionInput = document.getElementById('accionInput');
-      const submitBtnText = document.getElementById('submitBtnText');
       const passInput = document.getElementById('contrasena');
       const togglePassBtn = document.getElementById('togglePassBtn');
-
-      function setMode(mode) {
-        const isRegistro = mode === 'registro';
-        accionInput.value = isRegistro ? 'registro' : 'login';
-        tabLogin.classList.toggle('active', !isRegistro);
-        tabRegistro.classList.toggle('active', isRegistro);
-        tabLogin.setAttribute('aria-selected', String(!isRegistro));
-        tabRegistro.setAttribute('aria-selected', String(isRegistro));
-        passInput.setAttribute('autocomplete', isRegistro ? 'new-password' : 'current-password');
-        passInput.placeholder = isRegistro ? 'Mínimo 4 caracteres' : 'Ingresá tu contraseña';
-        submitBtnText.textContent = isRegistro ? 'Registrar operador e ingresar' : 'Ingresar al sistema';
-      }
-
-      tabLogin.addEventListener('click', () => setMode('login'));
-      tabRegistro.addEventListener('click', () => setMode('registro'));
 
       if (togglePassBtn && passInput) {
         togglePassBtn.addEventListener('click', () => {
